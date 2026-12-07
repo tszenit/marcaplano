@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Panel · MarcaPlano</title>
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Funnel+Display:wght@400..600&family=Funnel+Sans:wght@400..600&display=swap" rel="stylesheet">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<meta name="description" content="Planificador de casas y patios en 2D y 3D">
+<link rel="stylesheet" href="../editor/css/app.css">
+<style>
+  .gate{min-height:100%;display:grid;place-items:center;padding:24px;background:var(--app)}
+  .gate__card{width:min(420px,100%);background:var(--bg);border-radius:20px;box-shadow:var(--sh3);padding:28px;display:grid;gap:16px}
+  .gate__brand{display:flex;align-items:center;gap:10px;font:500 15px var(--font);color:var(--mute)}
+  .gate h1{margin:0;font:500 26px/1.15 var(--font-d);letter-spacing:-.015em}
+  .gate p{margin:0;color:var(--mute);line-height:1.55}
+  .gate .inp{height:48px}.gate .inp input{font-size:17px}
+  .gate .btn{height:48px;justify-content:center}
+  .gate small{font-size:13px}.gate small a{color:var(--acc)}
+</style>
+
+</head>
+<body>
+<div id="root">
+  <div class="gate">
+    <form class="gate__card" id="gate" novalidate>
+      <div class="gate__brand"><div class="mark"><i></i></div><span data-brand>Panel</span></div>
+      <h1>Panel del arquitecto</h1>
+      <p>Escribe la contraseña del panel para abrir el editor y tus proyectos.</p>
+      <label class="fld full"><span>Contraseña</span><div class="inp"><input id="pw" type="password" autocomplete="current-password" aria-describedby="err"></div></label>
+      <p class="err" id="err" role="status"></p>
+      <button class="btn pri" id="go" type="submit">Entrar</button>
+      <small><a href="../">Volver al sitio</a></small>
+    </form>
+  </div>
+</div>
+
+<!--
+  DISEÑO INICIAL (semilla). Claude puede reemplazar este JSON con una distribución propuesta.
+  Esquema (todas las medidas en metros, origen en la esquina superior izquierda del terreno, x → derecha, y → abajo):
+  { name, rev, lot:{w,d}, style:{hour,season,north,facade,roof,roofColor,floor,mountains}, site:{street:"top|bottom|left|right",context},
+    items:[
+      {type:"wall",   id, x1,y1,x2,y2, h, t},
+      {type:"door",   id, wall:<id muro>, pos:<centro desde inicio del muro>, w, h, flip, hinge, kind:"swing|slide|gate"},
+      {type:"window", id, wall, pos, w, h, sill},
+      {type:"zone",   id, kind:"grass|deck|concrete|pool|floor|gravel", x,y (centro), w,d, rot, depth, label, mat:"wood|porcelain|polished" (solo piso)},
+      {type:"furn",   id, kind:"bed2|bed1|sofa3|sofa1|dining|kitchen|fridge|desk|bbq|outtable|tree|shrub|car|wc|vanity|shower|bathtub|hob|sink|washer|closet|nightstand|tv|stairs", x,y,w,d,h,rot,label}
+    ]   Cada elemento puede llevar lv (0 = primer piso, 1 = segundo…). meta:{owner,address,commune,rol,architect,sheet} llena el cajetín.
+  }
+  Cambiar "rev" hace que el navegador cargue esta semilla en vez del borrador guardado localmente.
+-->
+<script id="design-seed" type="application/json">
+{"app":"planner-casa","version":1,"rev":"boceto-L-1","name":"Casa en L · Lo Barnechea","lot":{"w":35,"d":60},"style":{"hour":17.5,"season":"summer","north":180,"facade":"#efebe3","roof":"gable","roofColor":"#3d3f42","floor":"wood","mountains":true},"site":{"street":"top","context":true},"items":[{"id":"z1","type":"zone","kind":"grass","x":17.5,"y":30.0,"w":35,"d":60,"rot":0,"label":"Jardín"},{"id":"z2","type":"zone","kind":"concrete","x":5.25,"y":5.0,"w":5.5,"d":10,"rot":0,"label":"Acceso vehicular"},{"id":"z3","type":"zone","kind":"gravel","x":14.0,"y":5.0,"w":1.1999999999999993,"d":10,"rot":0,"label":"Sendero de acceso"},{"id":"z4","type":"zone","kind":"floor","x":5.75,"y":13.5,"w":6.5,"d":7,"rot":0,"label":"Garaje","mat":"polished"},{"id":"z5","type":"zone","kind":"floor","x":20.0,"y":15.0,"w":22,"d":10,"rot":0,"label":"Casa · ala social"},{"id":"z6","type":"zone","kind":"floor","x":27.0,"y":28.0,"w":8,"d":16,"rot":0,"label":"Casa · dormitorios"},{"id":"z7","type":"zone","kind":"deck","x":17.0,"y":22.5,"w":12,"d":5,"rot":0,"label":"Terraza"},{"id":"z8","type":"zone","kind":"concrete","x":16.25,"y":32.0,"w":12.5,"d":10,"rot":0,"label":"Terraza piscina"},{"id":"z9","type":"zone","kind":"pool","x":16.5,"y":31.75,"w":9,"d":4.5,"rot":0,"label":"Piscina","depth":1.6},{"id":"z10","type":"zone","kind":"gravel","x":7.0,"y":33.0,"w":1.1999999999999993,"d":22,"rot":0,"label":"Sendero al quincho"},{"id":"z11","type":"zone","kind":"gravel","x":9.0,"y":22.6,"w":4,"d":1.1999999999999993,"rot":0,"label":""},{"id":"z12","type":"zone","kind":"floor","x":7.0,"y":47.5,"w":8,"d":7,"rot":0,"label":"Quincho","mat":"polished"},{"id":"z13","type":"zone","kind":"gravel","x":27.0,"y":49.0,"w":12,"d":16,"rot":0,"label":"Huerto y frutales"},{"id":"cierre-frente","type":"wall","x1":0,"y1":0,"x2":35,"y2":0,"h":1.8,"t":0.2},{"id":"cierre-oriente","type":"wall","x1":35,"y1":0,"x2":35,"y2":60,"h":2.2,"t":0.2},{"id":"cierre-fondo","type":"wall","x1":35,"y1":60,"x2":0,"y2":60,"h":2.2,"t":0.2},{"id":"cierre-poniente","type":"wall","x1":0,"y1":60,"x2":0,"y2":0,"h":2.2,"t":0.2},{"id":"p14","type":"door","wall":"cierre-frente","pos":5.25,"w":4.5,"h":1.8,"sill":0,"flip":false,"hinge":false,"kind":"gate"},{"id":"p15","type":"door","wall":"cierre-frente","pos":14,"w":1.2,"h":1.8,"sill":0,"flip":false,"hinge":false,"kind":"swing"},{"id":"casa-norte","type":"wall","x1":9,"y1":10,"x2":31,"y2":10,"h":2.6,"t":0.2},{"id":"casa-oriente","type":"wall","x1":31,"y1":10,"x2":31,"y2":36,"h":2.6,"t":0.2},{"id":"casa-sur-dorm","type":"wall","x1":31,"y1":36,"x2":23,"y2":36,"h":2.6,"t":0.2},{"id":"casa-pasillo","type":"wall","x1":23,"y1":36,"x2":23,"y2":20,"h":2.6,"t":0.2},{"id":"casa-sur-social","type":"wall","x1":23,"y1":20,"x2":9,"y2":20,"h":2.6,"t":0.2},{"id":"casa-poniente","type":"wall","x1":9,"y1":20,"x2":9,"y2":10,"h":2.6,"t":0.2},{"id":"w16","type":"wall","x1":2.5,"y1":10,"x2":2.5,"y2":17,"h":2.6,"t":0.2},{"id":"w17","type":"wall","x1":2.5,"y1":17,"x2":9,"y2":17,"h":2.6,"t":0.2},{"id":"w18","type":"wall","x1":23,"y1":10,"x2":23,"y2":13.5,"h":2.6,"t":0.12},{"id":"w19","type":"wall","x1":23,"y1":16,"x2":31,"y2":16,"h":2.6,"t":0.12},{"id":"w20","type":"wall","x1":24.4,"y1":20,"x2":31,"y2":20,"h":2.6,"t":0.12},{"id":"w21","type":"wall","x1":24.4,"y1":20,"x2":24.4,"y2":36,"h":2.6,"t":0.12},{"id":"w22","type":"wall","x1":24.4,"y1":24.5,"x2":31,"y2":24.5,"h":2.6,"t":0.12},{"id":"w23","type":"wall","x1":24.4,"y1":27,"x2":31,"y2":27,"h":2.6,"t":0.12},{"id":"w24","type":"wall","x1":24.4,"y1":31.5,"x2":31,"y2":31.5,"h":2.6,"t":0.12},{"id":"w25","type":"wall","x1":3,"y1":51,"x2":11,"y2":51,"h":2.6,"t":0.2},{"id":"w26","type":"wall","x1":3,"y1":51,"x2":3,"y2":44,"h":2.6,"t":0.2},{"id":"p27","type":"door","wall":"casa-norte","pos":5,"w":1.2,"h":2.1,"sill":0,"flip":false,"hinge":false,"kind":"swing"},{"id":"v28","type":"window","wall":"casa-norte","pos":2.5,"w":2.0,"h":1.2,"sill":0.9},{"id":"v29","type":"window","wall":"casa-norte","pos":9,"w":2.0,"h":1.2,"sill":0.9},{"id":"v30","type":"window","wall":"casa-norte","pos":17,"w":1.8,"h":1.2,"sill":0.9},{"id":"v31","type":"window","wall":"casa-norte","pos":20.5,"w":1.2,"h":1.2,"sill":0.9},{"id":"p32","type":"door","wall":"casa-sur-social","pos":8.5,"w":3.0,"h":2.2,"sill":0,"flip":false,"hinge":false,"kind":"slide"},{"id":"p33","type":"door","wall":"casa-sur-social","pos":3.5,"w":3.0,"h":2.2,"sill":0,"flip":false,"hinge":false,"kind":"slide"},{"id":"p34","type":"door","wall":"casa-poniente","pos":7,"w":0.9,"h":2.1,"sill":0,"flip":true,"hinge":false,"kind":"swing"},{"id":"v35","type":"window","wall":"casa-poniente","pos":2.5,"w":1.5,"h":1.2,"sill":0.9},{"id":"p36","type":"door","wall":"w19","pos":2,"w":0.9,"h":2.1,"sill":0,"flip":false,"hinge":false,"kind":"swing"},{"id":"p37","type":"door","wall":"w21","pos":2.2,"w":0.8,"h":2.1,"sill":0,"flip":true,"hinge":false,"kind":"swing"},{"id":"p38","type":"door","wall":"w21","pos":5.75,"w":0.8,"h":2.1,"sill":0,"flip":true,"hinge":false,"kind":"swing"},{"id":"p39","type":"door","wall":"w21","pos":9.2,"w":0.8,"h":2.1,"sill":0,"flip":true,"hinge":false,"kind":"swing"},{"id":"p40","type":"door","wall":"w21","pos":13.5,"w":0.8,"h":2.1,"sill":0,"flip":true,"hinge":false,"kind":"swing"},{"id":"v41","type":"window","wall":"casa-oriente","pos":3,"w":1.5,"h":1.2,"sill":0.9},{"id":"v42","type":"window","wall":"casa-oriente","pos":8,"w":2.0,"h":1.2,"sill":0.9},{"id":"v43","type":"window","wall":"casa-oriente","pos":12.2,"w":1.8,"h":1.2,"sill":0.9},{"id":"v44","type":"window","wall":"casa-oriente","pos":15.75,"w":0.8,"h":0.6,"sill":1.5},{"id":"v45","type":"window","wall":"casa-oriente","pos":19.2,"w":1.8,"h":1.2,"sill":0.9},{"id":"v46","type":"window","wall":"casa-oriente","pos":23.5,"w":2.4,"h":1.2,"sill":0.9},{"id":"v47","type":"window","wall":"casa-sur-dorm","pos":3.5,"w":2.4,"h":1.2,"sill":0.9},{"id":"v48","type":"window","wall":"casa-pasillo","pos":3,"w":2.0,"h":1.2,"sill":0.9},{"id":"p49","type":"door","wall":"casa-pasillo","pos":8,"w":1.0,"h":2.1,"sill":0,"flip":true,"hinge":false,"kind":"swing"},{"id":"v50","type":"window","wall":"casa-pasillo","pos":13,"w":2.0,"h":1.2,"sill":0.9},{"id":"p51","type":"door","wall":"w17","pos":2,"w":0.9,"h":2.1,"sill":0,"flip":false,"hinge":false,"kind":"swing"},{"id":"f52","type":"furn","kind":"sofa3","x":12.5,"y":16.4,"w":2.2,"d":0.9,"h":0.85,"rot":0,"label":"Sofá living"},{"id":"f53","type":"furn","kind":"sofa1","x":10.3,"y":14.6,"w":0.9,"d":0.9,"h":0.85,"rot":90,"label":""},{"id":"f54","type":"furn","kind":"sofa1","x":14.7,"y":14.6,"w":0.9,"d":0.9,"h":0.85,"rot":270,"label":""},{"id":"f55","type":"furn","kind":"dining","x":19.5,"y":15,"w":2.4,"d":1.0,"h":0.75,"rot":0,"label":"Comedor 8 personas"},{"id":"f56","type":"furn","kind":"kitchen","x":27,"y":10.4,"w":4.8,"d":0.6,"h":0.9,"rot":0,"label":"Cocina"},{"id":"f57","type":"furn","kind":"kitchen","x":27,"y":13.4,"w":2.4,"d":0.9,"h":0.9,"rot":0,"label":"Isla"},{"id":"f58","type":"furn","kind":"fridge","x":30.45,"y":12.2,"w":0.7,"d":0.7,"h":1.8,"rot":270,"label":""},{"id":"f59","type":"furn","kind":"sofa3","x":28,"y":19.4,"w":2.2,"d":0.9,"h":0.85,"rot":180,"label":"Sala de estar"},{"id":"f60","type":"furn","kind":"bed2","x":29.9,"y":22.25,"w":1.6,"d":2,"h":0.55,"rot":90,"label":"Dormitorio 1"},{"id":"f61","type":"furn","kind":"bed2","x":29.9,"y":29.25,"w":1.6,"d":2,"h":0.55,"rot":90,"label":"Dormitorio 2"},{"id":"f62","type":"furn","kind":"bed2","x":29.9,"y":33.75,"w":1.8,"d":2,"h":0.55,"rot":90,"label":"Cama king"},{"id":"f63","type":"furn","kind":"desk","x":25.3,"y":35.5,"w":1.2,"d":0.6,"h":0.75,"rot":180,"label":""},{"id":"f64","type":"furn","kind":"car","x":4.2,"y":13.5,"w":1.8,"d":4.5,"h":1.5,"rot":0,"label":""},{"id":"f65","type":"furn","kind":"car","x":7.3,"y":13.5,"w":1.8,"d":4.5,"h":1.5,"rot":0,"label":""},{"id":"f66","type":"furn","kind":"outtable","x":14.5,"y":22.6,"w":1.6,"d":1.6,"h":0.75,"rot":0,"label":"Comedor terraza"},{"id":"f67","type":"furn","kind":"sofa3","x":20.2,"y":24,"w":2.2,"d":0.9,"h":0.85,"rot":180,"label":"Sofá exterior"},{"id":"f68","type":"furn","kind":"bbq","x":7,"y":50.5,"w":2.0,"d":0.7,"h":0.9,"rot":0,"label":"Parrilla"},{"id":"f69","type":"furn","kind":"dining","x":7,"y":47.2,"w":2.4,"d":1.0,"h":0.75,"rot":0,"label":"Mesa quincho"},{"id":"f70","type":"furn","kind":"kitchen","x":3.45,"y":47.5,"w":3.0,"d":0.6,"h":0.9,"rot":90,"label":"Mesón quincho"},{"id":"f71","type":"furn","kind":"tree","x":25,"y":4,"w":5,"d":5,"h":7.0,"rot":0,"label":""},{"id":"f72","type":"furn","kind":"tree","x":31,"y":6,"w":4,"d":4,"h":5.6,"rot":0,"label":""},{"id":"f73","type":"furn","kind":"tree","x":19.5,"y":3,"w":3.5,"d":3.5,"h":4.8999999999999995,"rot":0,"label":""},{"id":"f74","type":"furn","kind":"tree","x":2,"y":26,"w":4,"d":4,"h":5.6,"rot":0,"label":""},{"id":"f75","type":"furn","kind":"tree","x":2,"y":34,"w":4.5,"d":4.5,"h":6.3,"rot":0,"label":""},{"id":"f76","type":"furn","kind":"tree","x":33,"y":40,"w":4,"d":4,"h":5.6,"rot":0,"label":""},{"id":"f77","type":"furn","kind":"tree","x":14,"y":48,"w":5,"d":5,"h":7.0,"rot":0,"label":""},{"id":"f78","type":"furn","kind":"tree","x":5,"y":57,"w":5.5,"d":5.5,"h":7.699999999999999,"rot":0,"label":""},{"id":"f79","type":"furn","kind":"tree","x":12,"y":57,"w":4.5,"d":4.5,"h":6.3,"rot":0,"label":""},{"id":"f80","type":"furn","kind":"tree","x":19,"y":57,"w":5,"d":5,"h":7.0,"rot":0,"label":""},{"id":"f81","type":"furn","kind":"tree","x":23,"y":44,"w":2.6,"d":2.6,"h":3.2,"rot":0,"label":"Frutal"},{"id":"f82","type":"furn","kind":"tree","x":27,"y":44,"w":2.6,"d":2.6,"h":3.2,"rot":0,"label":"Frutal"},{"id":"f83","type":"furn","kind":"tree","x":31,"y":44,"w":2.6,"d":2.6,"h":3.2,"rot":0,"label":"Frutal"},{"id":"f84","type":"furn","kind":"tree","x":23,"y":49,"w":2.6,"d":2.6,"h":3.2,"rot":0,"label":"Frutal"},{"id":"f85","type":"furn","kind":"tree","x":27,"y":49,"w":2.6,"d":2.6,"h":3.2,"rot":0,"label":"Frutal"},{"id":"f86","type":"furn","kind":"tree","x":31,"y":49,"w":2.6,"d":2.6,"h":3.2,"rot":0,"label":"Frutal"},{"id":"f87","type":"furn","kind":"tree","x":23,"y":54,"w":2.6,"d":2.6,"h":3.2,"rot":0,"label":"Frutal"},{"id":"f88","type":"furn","kind":"tree","x":27,"y":54,"w":2.6,"d":2.6,"h":3.2,"rot":0,"label":"Frutal"},{"id":"f89","type":"furn","kind":"tree","x":31,"y":54,"w":2.6,"d":2.6,"h":3.2,"rot":0,"label":"Frutal"},{"id":"f90","type":"furn","kind":"shrub","x":16.5,"y":1.1,"w":1,"d":1,"h":1,"rot":0,"label":""},{"id":"f91","type":"furn","kind":"shrub","x":18,"y":1.1,"w":1,"d":1,"h":1,"rot":0,"label":""},{"id":"f92","type":"furn","kind":"shrub","x":19.5,"y":1.1,"w":1,"d":1,"h":1,"rot":0,"label":""},{"id":"f93","type":"furn","kind":"shrub","x":21,"y":1.1,"w":1,"d":1,"h":1,"rot":0,"label":""},{"id":"f94","type":"furn","kind":"shrub","x":22.5,"y":1.1,"w":1,"d":1,"h":1,"rot":0,"label":""},{"id":"f95","type":"furn","kind":"shrub","x":24,"y":1.1,"w":1,"d":1,"h":1,"rot":0,"label":""},{"id":"f96","type":"furn","kind":"shrub","x":27.5,"y":1.1,"w":1,"d":1,"h":1,"rot":0,"label":""},{"id":"f97","type":"furn","kind":"shrub","x":29,"y":1.1,"w":1,"d":1,"h":1,"rot":0,"label":""},{"id":"f98","type":"furn","kind":"shrub","x":30.5,"y":1.1,"w":1,"d":1,"h":1,"rot":0,"label":""},{"id":"f99","type":"furn","kind":"shrub","x":32,"y":1.1,"w":1,"d":1,"h":1,"rot":0,"label":""},{"id":"f100","type":"furn","kind":"shrub","x":33.5,"y":1.1,"w":1,"d":1,"h":1,"rot":0,"label":""},{"id":"f101","type":"furn","kind":"shrub","x":12.6,"y":2.5,"w":1,"d":1,"h":1,"rot":0,"label":""},{"id":"f102","type":"furn","kind":"shrub","x":15.4,"y":2.5,"w":1,"d":1,"h":1,"rot":0,"label":""},{"id":"f103","type":"furn","kind":"shrub","x":12.6,"y":5,"w":1,"d":1,"h":1,"rot":0,"label":""},{"id":"f104","type":"furn","kind":"shrub","x":15.4,"y":5,"w":1,"d":1,"h":1,"rot":0,"label":""},{"id":"f105","type":"furn","kind":"shrub","x":12.6,"y":7.5,"w":1,"d":1,"h":1,"rot":0,"label":""},{"id":"f106","type":"furn","kind":"shrub","x":15.4,"y":7.5,"w":1,"d":1,"h":1,"rot":0,"label":""},{"id":"f107","type":"furn","kind":"shrub","x":11,"y":37.8,"w":1,"d":1,"h":1,"rot":0,"label":""},{"id":"f108","type":"furn","kind":"shrub","x":13,"y":37.8,"w":1,"d":1,"h":1,"rot":0,"label":""},{"id":"f109","type":"furn","kind":"shrub","x":15,"y":37.8,"w":1,"d":1,"h":1,"rot":0,"label":""},{"id":"f110","type":"furn","kind":"shrub","x":17,"y":37.8,"w":1,"d":1,"h":1,"rot":0,"label":""},{"id":"f111","type":"furn","kind":"shrub","x":19,"y":37.8,"w":1,"d":1,"h":1,"rot":0,"label":""},{"id":"f112","type":"furn","kind":"shrub","x":21,"y":37.8,"w":1,"d":1,"h":1,"rot":0,"label":""}]}
+</script>
+
+<script src="../config.js"></script>
+<script src="../editor/js/sello.js"></script>
+<script>
+(() => {
+  const CFG = window.APP_CONFIG || {}, P = CFG.panel || {};
+  document.documentElement.style.setProperty('--acc', CFG.accent || '#0f5257');
+  document.querySelector('[data-brand]').textContent = (CFG.name || '') + ' · Panel';
+  const form = document.getElementById('gate'), pw = document.getElementById('pw'), err = document.getElementById('err'), go = document.getElementById('go');
+  const boot = (pass) => {
+    window.APP_MODE = 'architect'; window.PANEL_PW = pass;
+    try { sessionStorage.setItem('mp-panel-pw', pass); } catch (e) {}
+    const root = document.getElementById('root'); root.innerHTML = '<p class="fallback">Cargando…</p>';
+    window.__plannerErr = function (m) { if (!window.__plannerOk) { root.innerHTML = ''; const p = document.createElement('p'); p.className = 'fallback'; p.textContent = 'No se pudo abrir la aplicación: ' + m; root.appendChild(p); } };
+    window.addEventListener('error', (e) => { if (e && e.message) window.__plannerErr(e.message); else if (e && e.target && e.target.src) window.__plannerErr('no cargó ' + e.target.src); }, true);
+    setTimeout(() => { if (!window.__plannerOk) window.__plannerErr('tardó demasiado en cargar (¿sin conexión?). Recarga la página.'); }, 20000);
+    const libs = ['react.production.min.js', 'react-dom.production.min.js', 'htm.umd.js', 'three.min.js', 'OrbitControls.js', 'Sky.js'].map((f) => '../editor/lib/' + f).concat(['../editor/js/app.js']);
+    const next = () => { const src = libs.shift(); if (!src) return; const sc = document.createElement('script'); sc.src = src; sc.onload = next; document.body.appendChild(sc); };
+    next();
+  };
+  const ok = async (pass) => !P.hash || (await window.Sello.hashPw(pass, P.salt)) === P.hash;
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault(); if (!pw.value) { err.textContent = 'Escribe la contraseña.'; return; }
+    go.disabled = true; go.textContent = 'Revisando…'; err.textContent = '';
+    if (await ok(pw.value)) { boot(pw.value); return; }
+    err.textContent = 'Contraseña incorrecta.'; go.disabled = false; go.textContent = 'Entrar'; pw.select();
+  });
+  let saved = ''; try { saved = sessionStorage.getItem('mp-panel-pw') || ''; } catch (e) {}
+  if (!P.hash) boot('');
+  else if (saved) ok(saved).then((v) => { if (v) boot(saved); else pw.focus(); });
+  else pw.focus();
+})();
+</script>
+</body>
+</html>

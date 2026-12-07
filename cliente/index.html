@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tu proyecto</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Funnel+Display:wght@400..600&family=Funnel+Sans:wght@400..600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../editor/css/app.css">
+<style>
+  .gate{min-height:100%;display:grid;place-items:center;padding:24px;background:var(--app)}
+  .gate__card{width:min(440px,100%);background:var(--bg);border-radius:20px;box-shadow:var(--sh3);padding:28px;display:grid;gap:16px}
+  .gate__brand{display:flex;align-items:center;gap:10px;font:500 15px var(--font);color:var(--mute)}
+  .gate h1{margin:0;font:500 26px/1.15 var(--font-d);letter-spacing:-.015em}
+  .gate p{margin:0;color:var(--mute);line-height:1.55}
+  .gate .inp{height:48px}
+  .gate .inp input{font-size:18px;letter-spacing:.08em;text-transform:uppercase}
+  .gate .btn{height:48px;justify-content:center}
+  .gate .err{min-height:1.2em}
+  .gate small{color:var(--mute);font-size:12.5px;line-height:1.5}
+  .gate small a{color:var(--acc)}
+</style>
+</head>
+<body>
+<div id="root">
+  <div class="gate">
+    <form class="gate__card" id="gate" novalidate>
+      <div class="gate__brand"><div class="mark"><i></i></div><span data-brand>Tu arquitecto</span></div>
+      <h1>Abre tu proyecto</h1>
+      <p>Escribe el código de acceso que te enviamos por WhatsApp junto con el enlace.</p>
+      <label class="fld full"><span>Código de acceso</span><div class="inp"><input id="code" autocomplete="one-time-code" autocapitalize="characters" spellcheck="false" placeholder="XXXX-XXXX" aria-describedby="err"></div></label>
+      <p class="err" id="err" role="status"></p>
+      <button class="btn pri" id="go" type="submit">Ver mi proyecto</button>
+      <small>Solo puedes mirar y comentar: los cambios los hace el arquitecto. ¿Perdiste el código? <a id="wa" href="#" target="_blank" rel="noopener">Pídelo por WhatsApp</a>.</small>
+    </form>
+  </div>
+</div>
+<script src="../config.js"></script>
+<script src="../editor/js/sello.js"></script>
+<script>
+(() => {
+  const CFG = window.APP_CONFIG || {};
+  document.documentElement.style.setProperty('--acc', CFG.accent || '#1f2de6');
+  document.querySelector('[data-brand]').textContent = CFG.name || 'Tu arquitecto';
+  const params = new URLSearchParams(location.search), id = (params.get('p') || '').replace(/[^a-z0-9-]/gi, '');
+  const form = document.getElementById('gate'), code = document.getElementById('code'), err = document.getElementById('err'), go = document.getElementById('go');
+  document.getElementById('wa').href = 'https://wa.me/' + (CFG.whatsapp || '') + '?text=' + encodeURIComponent('Hola, necesito el código de acceso de mi proyecto (' + (id || 'sin enlace') + ').');
+  const saved = (() => { try { return sessionStorage.getItem('mp-code-' + id) || ''; } catch (e) { return ''; } })();
+  const fromHash = decodeURIComponent(location.hash.slice(1));
+  code.value = fromHash || saved;
+  if (!id) { err.textContent = 'Este enlace no trae un proyecto. Ábrelo desde el mensaje que te enviamos.'; go.disabled = true; }
+  let file = null;
+  const load = async () => {
+    if (file) return file;
+    const r = await fetch('../' + ((CFG.github && CFG.github.folder) || 'proyectos') + '/' + id + '.json', { cache: 'no-store' });
+    if (!r.ok) throw new Error(r.status === 404 ? 'nofile' : 'net');
+    return (file = await r.json());
+  };
+  const boot = (data) => {
+    window.APP_MODE = 'viewer'; window.VIEWER_DATA = data;
+    document.title = data.project + ' · ' + (CFG.name || '');
+    const libs = ['react.production.min.js', 'react-dom.production.min.js', 'htm.umd.js', 'three.min.js', 'OrbitControls.js', 'Sky.js'].map((f) => '../editor/lib/' + f).concat(['../editor/js/app.js']);
+    const next = () => { const src = libs.shift(); if (!src) return; const s = document.createElement('script'); s.src = src; s.onload = next; s.onerror = () => { err.textContent = 'No se pudo cargar el visor. Recarga la página.'; }; document.body.appendChild(s); };
+    document.getElementById('root').innerHTML = '';
+    next();
+  };
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const c = code.value.trim();
+    if (window.Sello.norm(c).length < 8) { err.textContent = 'El código tiene 8 letras o números, como K7PM-Q2XA.'; code.focus(); return; }
+    go.disabled = true; go.textContent = 'Abriendo…'; err.textContent = '';
+    try {
+      const data = await window.Sello.open(await load(), c);
+      try { sessionStorage.setItem('mp-code-' + id, c); } catch (e2) {}
+      boot(data);
+    } catch (x) {
+      err.textContent = x.message === 'nofile' ? 'No encontramos este proyecto. Puede tardar 1 o 2 minutos después de publicado.' : x.message === 'net' ? 'No se pudo cargar el proyecto. Revisa tu conexión.' : 'El código no coincide. Revísalo en el mensaje de WhatsApp.';
+      go.disabled = false; go.textContent = 'Ver mi proyecto';
+    }
+  });
+  if (code.value && id) form.requestSubmit();
+})();
+</script>
+</body>
+</html>
